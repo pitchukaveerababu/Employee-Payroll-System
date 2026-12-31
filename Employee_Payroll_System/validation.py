@@ -1,3 +1,4 @@
+from unittest.mock import MagicMock
 def get_integer(prompt):
     while True:
         try:

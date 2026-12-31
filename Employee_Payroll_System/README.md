@@ -1,39 +1,69 @@
 # Employee Payroll Management System
 
-A Python-based Employee Payroll Management System that uses MySQL for data storage and ReportLab for generating professional PDF payslips. The application provides employee management, monthly attendance tracking, salary calculation, and payslip generation through a menu-driven interface.
+A Python-based Employee Payroll Management System using MySQL for
+data storage, Flask for REST API development, and ReportLab for
+PDF payslip generation.
+
+The application supports employee management, attendance tracking,
+salary calculation, and payslip generation through a menu-driven
+interface. It also includes manual and automated software testing
+using Postman and Pytest.
 
 ## Features
 
-- **Employee Management (CRUD)**
-  - Add new employees
-  - View all employees
-  - Search employees by ID
-  - Update employee details
-  - Delete employee records
+### Employee Management (CRUD)
 
-- **Attendance Management**
-  - Record monthly employee attendance
-  - View attendance details
-  - Update existing attendance records
-  - Prevent duplicate attendance records for the same employee and month
-  - Calculate absent days automatically
+- Add new employees
+- View all employees
+- Search employees by ID
+- Update employee details
+- Delete employee records
 
-- **Payroll Management**
-  - Calculate salary based on attendance
-  - Calculate HRA and DA allowances
-  - Calculate PF deductions
-  - Generate gross salary and net salary
+### Attendance Management
 
-- **Payslip Generation**
-  - Display payslips in the terminal
-  - Generate formatted PDF payslips
-  - Automatically organize generated payslips in a folder
+- Record monthly employee attendance
+- View attendance details
+- Update attendance records
+- Prevent duplicate monthly attendance records
+- Calculate absent days automatically
 
-- **Input Validation**
-  - Validate employee IDs and salary inputs
-  - Handle invalid numeric inputs
-  - Validate attendance values and months
-  - Prevent empty employee details
+### Payroll Management
+
+- Calculate salary based on attendance
+- Calculate HRA and DA allowances
+- Calculate PF deductions
+- Calculate gross and net salary
+- Handle invalid attendance values
+
+### Payslip Generation
+
+- Display payslips in the terminal
+- Generate formatted PDF payslips
+- Organize generated payslips in a dedicated folder
+
+### REST API
+
+- Retrieve all employees
+- Retrieve a specific employee by ID
+- Create employee records
+- Validate JSON requests
+- Handle duplicate employee IDs
+- Handle database connection and SQL errors
+- Return appropriate HTTP status codes
+
+### Software Testing
+
+- Manual API testing
+- Automated API testing
+- Unit testing
+- Database integration testing
+- Positive and negative testing
+- Boundary Value Analysis
+- Equivalence Partitioning
+- Data-driven testing
+- Regression testing and retesting
+- Mocking and Pytest fixtures
+- Code coverage analysis
 
 ## Technologies Used
 
@@ -41,8 +71,15 @@ A Python-based Employee Payroll Management System that uses MySQL for data stora
 |---|---|
 | Python | Application development |
 | MySQL | Database management |
-| MySQL Connector | Python-MySQL connectivity |
+| MySQL Connector | Database connectivity |
+| Flask | REST API development |
 | ReportLab | PDF payslip generation |
+| Postman | Manual and automated API testing |
+| Pytest | Automated testing |
+| unittest.mock | Mocking dependencies |
+| pytest-cov | Code coverage analysis |
+| python-dotenv | Environment configuration |
+| Git and GitHub | Version control |
 | VS Code | Development environment |
 
 ## Project Structure
@@ -51,6 +88,7 @@ A Python-based Employee Payroll Management System that uses MySQL for data stora
 Employee_Payroll_System/
 │
 ├── main.py
+├── api.py
 ├── employee.py
 ├── attendance.py
 ├── database.py
@@ -59,23 +97,34 @@ Employee_Payroll_System/
 ├── pdf_payslip.py
 ├── validation.py
 ├── requirements.txt
-├── README.md
-├── .gitignore
 │
-└── Payslips/
+├── tests/
+│   ├── test_api.py
+│   ├── test_employee.py
+│   ├── test_employee_validation.py
+│   ├── test_validation.py
+│   ├── test_payroll.py
+│   └── test_integration.py
+│
+└── docs/
+    └── Employee_Payroll_Test_Cases.xlsx
 ```
+
+Generated payslips, environment variables, virtual environments,
+and testing cache files are excluded from version control.
 
 ## Database Setup
 
-1. Install MySQL Server 8.0 or a compatible version.
-2. Open MySQL and create the database:
+Install MySQL Server 8.0 or a compatible version.
+
+Create the application database:
 
 ```sql
 CREATE DATABASE employee_payroll;
 USE employee_payroll;
 ```
 
-3. Create the employees table:
+### Employees Table
 
 ```sql
 CREATE TABLE employees (
@@ -86,7 +135,7 @@ CREATE TABLE employees (
 );
 ```
 
-4. Create the attendance table:
+### Attendance Table
 
 ```sql
 CREATE TABLE attendance (
@@ -109,43 +158,64 @@ CREATE TABLE attendance (
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### 2. Navigate to the project folder
+Open the cloned repository and navigate to the
+`Employee_Payroll_System` folder.
 
-```bash
-cd Employee_Payroll_System
-```
-
-### 3. Create a virtual environment
+### 2. Create a virtual environment
 
 ```bash
 python -m venv .venv
 ```
 
-### 4. Activate the virtual environment
+### 3. Activate the virtual environment
 
 Windows PowerShell:
 
 ```powershell
-.venv\Scripts\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 ```
 
-### 5. Install dependencies
+### 4. Install dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
-### 6. Configure MySQL
+### 5. Configure environment variables
 
-Update the database connection settings in `database.py` to use your local MySQL configuration.
+Create a `.env` file alongside `database.py`.
 
-Do not commit your database password or other credentials to GitHub. Use environment variables or another secure configuration method.
+```env
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_mysql_password
+DB_NAME=employee_payroll
+DB_PORT=3306
+```
 
-### 7. Run the application
+Never commit actual database credentials to GitHub.
+The `.env` file is excluded using `.gitignore`.
+
+### 6. Run the console application
 
 ```bash
 python main.py
 ```
+
+### 7. Start the REST API
+
+```bash
+python api.py
+```
+
+Local API base URL:
+
+```text
+http://127.0.0.1:5000
+```
+
+The API is intended for local development and currently
+does not implement authentication.
 
 ## Application Menu
 
@@ -154,7 +224,7 @@ python main.py
 
 1. Add Employee
 2. View Employees
-3. Search for employee
+3. Search for Employee
 4. Update Employee
 5. Delete Employee
 6. Mark Attendance
@@ -165,36 +235,236 @@ python main.py
 11. Exit
 ```
 
+## REST API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | /api/health | Check API availability |
+| GET | /api/employees | Retrieve all employees |
+| GET | /api/employees/{emp_id} | Retrieve employee by ID |
+| POST | /api/employees | Create a new employee |
+
+### Example POST Request
+
+```json
+{
+    "emp_id": 105,
+    "emp_name": "Test Employee",
+    "department": "IT",
+    "salary": 45000
+}
+```
+
+### Example Successful Response
+
+```json
+{
+    "status": "success",
+    "message": "Employee created successfully",
+    "data": {
+        "emp_id": 105,
+        "emp_name": "Test Employee",
+        "department": "IT",
+        "salary": "45000.00"
+    }
+}
+```
+
+### HTTP Status Codes
+
+| Status Code | Description |
+|---|---|
+| 200 | Successful retrieval |
+| 201 | Employee created |
+| 400 | Invalid input |
+| 404 | Resource not found |
+| 405 | Method not allowed |
+| 409 | Duplicate employee ID |
+| 500 | Internal server error |
+| 503 | Database connection unavailable |
+
 ## Salary Calculation
 
-The application uses the following simplified training calculation:
+The application uses the following simplified payroll rules:
 
 - HRA = 20% of basic salary
 - DA = 10% of basic salary
 - PF = 12% of monthly basic salary
-- Earned basic salary = (Basic salary / Working days) × Present days
-- Earned HRA = (HRA / Working days) × Present days
-- Earned DA = (DA / Working days) × Present days
-- Gross salary = Earned basic + Earned HRA + Earned DA
-- Net salary = Gross salary − PF
+- Earned Basic = (Basic Salary / Working Days) × Present Days
+- Earned HRA = (HRA / Working Days) × Present Days
+- Earned DA = (DA / Working Days) × Present Days
+- Gross Salary = Earned Basic + Earned HRA + Earned DA
+- Net Salary = Maximum of zero and (Gross Salary - PF)
 
-*Note: These are simplified project assumptions for demonstration and are not intended to represent statutory payroll calculations.*
+### Payroll Validation
+
+- Working days must be greater than zero.
+- Present days cannot be negative.
+- Present days cannot exceed working days.
+- Net salary cannot be negative under the project's
+  demonstration policy.
+
+**Note:** These are simplified educational payroll calculations,
+not statutory payroll rules.
+
+## Software Testing
+
+The project includes 51 automated Pytest test cases covering
+API functionality, input validation, salary calculations,
+and database integration.
+
+### Test Suite
+
+| Test Module | Number of Test Cases |
+|---|---:|
+| Health Check API | 3 |
+| Employee GET APIs | 10 |
+| Employee POST API and Validation | 14 |
+| Application Input Validation | 16 |
+| Payroll Calculation | 7 |
+| Database Integration | 1 |
+| Total | 51 |
+
+### Postman Testing
+
+Postman was used to perform:
+
+- Manual API testing
+- Positive and negative testing
+- HTTP status code validation
+- JSON response validation
+- Employee field validation
+- Duplicate employee testing
+- Automated regression testing using Collection Runner
+
+The initial regression collection contained six requests
+and 20 assertions, which were reported as passing.
+
+### Pytest Automation
+
+Pytest was used to implement:
+
+- Unit testing of individual functions
+- Flask API testing using Flask Test Client
+- Database mocking using MagicMock and patch
+- Parameterized tests using pytest.mark.parametrize
+- Exception testing using pytest.raises
+- Test fixtures for database integration
+- Regression testing
+
+### Integration Testing Setup
+
+Create an isolated database for automated integration testing:
+
+```sql
+CREATE DATABASE IF NOT EXISTS employee_payroll_test;
+
+CREATE TABLE IF NOT EXISTS employee_payroll_test.employees
+LIKE employee_payroll.employees;
+```
+
+The integration test performs actual employee creation and
+retrieval using the test database and includes fixture-based
+cleanup of temporary test records.
+
+## Running Automated Tests
+
+Execute from the project folder.
+
+### Run all test cases
+
+```bash
+python -m pytest tests/ -v
+```
+
+### Run API tests
+
+```bash
+python -m pytest tests/test_api.py -v
+```
+
+### Run validation tests
+
+```bash
+python -m pytest tests/test_validation.py -v
+```
+
+### Run payroll tests
+
+```bash
+python -m pytest tests/test_payroll.py -v
+```
+
+### Run integration tests
+
+```bash
+python -m pytest tests/test_integration.py -v
+```
+
+### Generate code coverage report
+
+```bash
+python -m pytest tests/ -v --cov=api --cov=payroll --cov=validation --cov-report=term-missing
+```
+
+### Generate HTML coverage report
+
+```bash
+python -m pytest tests/ --cov=api --cov=payroll --cov=validation --cov-report=html
+```
+
+Open `htmlcov/index.html` to view the generated report.
+
+## Defect Identification and Resolution
+
+During payroll testing, three defects were identified.
+
+| Defect | Issue | Implemented Fix |
+|---|---|---|
+| BUG-001 | Negative net salary with zero attendance | Prevent negative net salary |
+| BUG-002 | Division by zero when working days are zero | Validate working days |
+| BUG-003 | Present days greater than working days accepted | Validate attendance range |
+
+Retesting and regression testing were performed as part
+of the defect management exercise.
+
+## Testing Documentation
+
+The project includes an Excel test case document containing:
+
+- Test case IDs
+- Test scenarios
+- Test inputs
+- Expected results
+- Actual results
+- Execution statuses
+- Defect history
+- Test execution summary
+
+The document distinguishes verified results from
+user-reported results and results awaiting verification.
+
+[View Test Case Document](Employee_Payroll_System/docs/Employee_Payroll_Test_Cases.xlsx)
 
 ## Future Enhancements
 
-- Role-based authentication for administrators and employees
-- Salary history and payroll records
-- Monthly payroll reports
+- Authentication and role-based authorization
+- Complete employee CRUD REST APIs
+- Attendance and payroll REST APIs
+- Salary history and monthly reports
 - Automated email delivery of payslips
-- Improved dashboard and graphical user interface
-- Advanced reporting and analytics
+- Web-based dashboard
+- Advanced security and performance testing
 
 ## Author
 
 **Veera Babu**
 
-- GitHub: https://github.com/pitchukaveerababu
+GitHub: https://github.com/pitchukaveerababu
 
-## License
+## Project Purpose
 
-This project is developed for educational and portfolio purposes.
+This project was developed for educational and portfolio
+purposes to demonstrate Python application development,
+database management, REST API development, software testing,
+and defect management.

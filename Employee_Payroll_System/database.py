@@ -1,16 +1,19 @@
 import mysql.connector
-from getpass import getpass
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
-DB_PASSWORD = getpass("Enter MySQL password: ")
 
 def connect_db():
     try:
         connection = mysql.connector.connect(
-            host="localhost",
-            user="root",
-            password=DB_PASSWORD,
-            database="employee_payroll"
+            host=os.getenv("DB_HOST", "localhost"),
+            user=os.getenv("DB_USER", "root"),
+            password=os.getenv("DB_PASSWORD"),
+            database=os.getenv("DB_NAME", "employee_payroll"),
+            port=int(os.getenv("DB_PORT", "3306"))
         )
 
         if connection.is_connected():
@@ -21,8 +24,6 @@ def connect_db():
     except mysql.connector.Error as err:
         print("Database connection failed:", err)
         return None
-
-
 def insert_employee(emp):
 
     connection = connect_db()
@@ -147,32 +148,49 @@ def update_employee_db(emp):
     finally:
         cursor.close()
         connection.close()
+
 def delete_employee_db(emp_id):
-    connection = connect_db()
-
-    if connection is None:
-        return False
-
-    cursor = connection.cursor()
+    conn = None
+    cursor = None
 
     try:
-        query = "DELETE FROM employees WHERE emp_id = %s"
-        cursor.execute(query, (emp_id,))
-        connection.commit()
+        conn = connect_db()
+        cursor = conn.cursor()
 
-        if cursor.rowcount > 0:
-            print("Employee deleted from database!")
-            return True
+        # Delete related attendance records first
+        cursor.execute(
+            "DELETE FROM attendance WHERE emp_id = %s",
+            (emp_id,)
+        )
 
-        return False
+        # Delete employee record
+        cursor.execute(
+            "DELETE FROM employees WHERE emp_id = %s",
+            (emp_id,)
+        )
+
+        if cursor.rowcount == 0:
+            conn.rollback()
+            print("Employee not found!")
+            return False
+
+        conn.commit()
+        print("Employee and related attendance records deleted successfully!")
+        return True
 
     except mysql.connector.Error as err:
-        print("Error:", err)
+        if conn:
+            conn.rollback()
+
+        print("Database Error:", err)
         return False
 
     finally:
-        cursor.close()
-        connection.close()
+        if cursor:
+            cursor.close()
+        if conn:
+            conn.close()
+
 def insert_attendance(emp_id, working_days, present_days, attendance_month):
 
     connection = connect_db()

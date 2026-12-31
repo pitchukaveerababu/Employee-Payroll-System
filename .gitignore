@@ -1,6 +1,21 @@
+# Environment and credentials
+.env
 .venv/
+
+# Python cache
 __pycache__/
 *.pyc
-.env
+
+# Testing reports and cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Generated payslips
+Payslips/
+
+# IDE settings
 .vscode/
-payslips/
+
+# Temporary Excel files
+~$*.xlsx

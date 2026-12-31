@@ -5,6 +5,14 @@ def calculate_salary(emp, attendance):
     working_days = attendance["Working_days"]
     present_days = attendance["Present_days"]
 
+    # BUG_002: Validate working days
+    if working_days <= 0:
+        raise ValueError("Working days must be greater than zero")
+
+    # BUG_003: Validate present days
+    if present_days < 0 or present_days > working_days:
+        raise ValueError("Invalid number of present days")
+
     hra = basic_salary * 0.20
     da = basic_salary * 0.10
     pf = basic_salary * 0.12
@@ -16,7 +24,9 @@ def calculate_salary(emp, attendance):
     earned_da = (da / working_days) * present_days
 
     gross_salary = earned_basic + earned_hra + earned_da
-    net_salary = gross_salary - pf
+
+    # BUG_001: Prevent negative net salary
+    net_salary = max(0, gross_salary - pf)
 
     return {
         "basic": round(earned_basic, 2),

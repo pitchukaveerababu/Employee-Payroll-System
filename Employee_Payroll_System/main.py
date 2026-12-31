@@ -92,13 +92,20 @@ def delete_employee():
 
     if emp is None:
         return
-    confirm = input("Are you sure you want to delete? (yes/no): ").strip().lower()
+
+    confirm = input(
+        "Are you sure you want to delete this employee? (yes/no): "
+    ).strip().lower()
 
     if confirm == "yes":
         if delete_employee_db(emp.emp_id):
             print("Employee deleted successfully!")
+        else:
+            print("Employee deletion failed!")
+
     elif confirm == "no":
         print("Deletion cancelled!")
+
     else:
         print("Invalid choice! Enter yes or no.")
 def generate_payroll():
